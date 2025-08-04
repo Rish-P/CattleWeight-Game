@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cattle Weight Assessment Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563EB',
+                        secondary: '#059669',
+                        accent: '#DC2626',
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 font-sans">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-cow text-2xl text-primary"></i>
+                    <h1 class="text-2xl font-bold text-slate-800">Cattle Weight Assessment</h1>
+                </div>
+                <nav class="flex space-x-6">
+                    <button id="gameTab" class="px-4 py-2 text-primary font-medium border-b-2 border-primary transition-colors">
+                        <i class="fas fa-gamepad mr-2"></i>Assessment Game
+                    </button>
+                    <button id="dashboardTab" class="px-4 py-2 text-slate-500 font-medium border-b-2 border-transparent hover:text-slate-700 transition-colors">
+                        <i class="fas fa-chart-bar mr-2"></i>Dashboard
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: GameView -->
+    <div id="gameView" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Progress Indicator -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-slate-600">Progress</span>
+                <span class="text-sm font-medium text-slate-600" data-bind="currentCard + 1">3</span> of <span data-bind="totalCards">18</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2">
+                <div class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 16.7%" data-bind="progressPercentage"></div>
+            </div>
+        </div>
+
+        <!-- @MAP: cattleData.map(cattle => ( -->
+        <!-- Cattle Card -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <!-- Image Section -->
+            <div class="relative h-80 bg-slate-100">
+                <!-- A Holstein dairy cow standing in a green pasture field -->
+                <img src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&h=800" 
+                     alt="Holstein dairy cow in pasture" 
+                     class="w-full h-full object-cover" 
+                     data-bind="cattle.image" />
+                <div class="absolute top-4 left-4">
+                    <span class="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-medium text-slate-700">
+                        <span data-bind="cattle.breed">Holstein</span>
+                    </span>
+                </div>
+                <div class="absolute top-4 right-4">
+                    <span class="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-medium text-slate-700">
+                        ID: <span data-bind="cattle.id">CW-001</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Information and Controls Section -->
+            <div class="p-6">
+                <!-- Cattle Information -->
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="text-center p-4 bg-slate-50 rounded-lg">
+                        <i class="fas fa-venus-mars text-xl text-slate-500 mb-2"></i>
+                        <div class="text-sm text-slate-600">Sex</div>
+                        <div class="font-semibold text-slate-800" data-bind="cattle.sex">Female</div>
+                    </div>
+                    <div class="text-center p-4 bg-slate-50 rounded-lg">
+                        <i class="fas fa-calendar text-xl text-slate-500 mb-2"></i>
+                        <div class="text-sm text-slate-600">Age</div>
+                        <div class="font-semibold text-slate-800"><span data-bind="cattle.age">3.5</span> years</div>
+                    </div>
+                    <div class="text-center p-4 bg-slate-50 rounded-lg">
+                        <i class="fas fa-dna text-xl text-slate-500 mb-2"></i>
+                        <div class="text-sm text-slate-600">Breed</div>
+                        <div class="font-semibold text-slate-800" data-bind="cattle.breed">Holstein</div>
+                    </div>
+                </div>
+
+                <!-- Weight Assessment Section -->
+                <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4 text-center">
+                        <i class="fas fa-weight text-primary mr-2"></i>
+                        Assess This Cattle's Weight
+                    </h3>
+                    
+                    <!-- Original Weight Display -->
+                    <div class="text-center mb-4">
+                        <div class="text-sm text-slate-600 mb-1">Original Weight</div>
+                        <div class="text-2xl font-bold text-slate-400"><span data-bind="cattle.originalWeight">1,250</span> lbs</div>
+                    </div>
+
+                    <!-- Weight Adjustment Controls -->
+                    <div class="flex items-center justify-center space-x-6">
+                        <button class="w-12 h-12 bg-accent text-white rounded-full hover:bg-red-700 transition-colors shadow-lg hover:shadow-xl active:scale-95" 
+                                data-event="click:decrementWeight">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        
+                        <div class="text-center">
+                            <div class="text-sm text-slate-600 mb-1">Your Assessment</div>
+                            <div class="text-4xl font-bold text-primary">
+                                <span data-bind="userWeight">1,180</span> <span class="text-xl text-slate-500">lbs</span>
+                            </div>
+                        </div>
+                        
+                        <button class="w-12 h-12 bg-secondary text-white rounded-full hover:bg-emerald-700 transition-colors shadow-lg hover:shadow-xl active:scale-95"
+                                data-event="click:incrementWeight">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <div class="text-xs text-slate-500">Adjust in 10 lb increments</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex space-x-4">
+                    <button class="flex-1 bg-primary text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-lg hover:shadow-xl"
+                            data-event="click:saveAssessment">
+                        <i class="fas fa-save mr-2"></i>Save Assessment
+                    </button>
+                    <button class="px-6 py-3 bg-slate-200 text-slate-700 rounded-lg font-medium hover:bg-slate-300 transition-colors"
+                            data-event="click:skipCattle">
+                        <i class="fas fa-forward mr-2"></i>Skip
+                    </button>
+                </div>
+
+                <!-- Navigation -->
+                <div class="flex justify-between items-center mt-6 pt-6 border-t border-slate-200">
+                    <button class="flex items-center px-4 py-2 text-slate-600 hover:text-slate-800 transition-colors disabled:opacity-50"
+                            data-event="click:previousCatte" data-implementation="Disable when on first card">
+                        <i class="fas fa-chevron-left mr-2"></i>Previous
+                    </button>
+                    <div class="text-sm text-slate-500">
+                        Card <span data-bind="currentCard + 1">3</span> of <span data-bind="totalCards">18</span>
+                    </div>
+                    <button class="flex items-center px-4 py-2 text-slate-600 hover:text-slate-800 transition-colors disabled:opacity-50"
+                            data-event="click:nextCattle" data-implementation="Disable when on last card">
+                        Next<i class="fas fa-chevron-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_MAP )) -->
+    </div>
+    <!-- @END_COMPONENT: GameView -->
+
+    <!-- @COMPONENT: DashboardView -->
+    <div id="dashboardView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden">
+        <!-- Dashboard Header -->
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Assessment Dashboard</h2>
+            <p class="text-slate-600">Track your cattle weight assessment progress and accuracy</p>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl p-6 shadow-lg border border-slate-200">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-clipboard-check text-primary text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-slate-800" data-bind="totalAssessed">12</div>
+                        <div class="text-sm text-slate-600">Cattle Assessed</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-lg border border-slate-200">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-weight text-secondary text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-slate-800"><span data-bind="averageWeight">1,045</span> lbs</div>
+                        <div class="text-sm text-slate-600">Average Weight</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-lg border border-slate-200">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-target text-purple-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-slate-800"><span data-bind="accuracyPercentage">78</span>%</div>
+                        <div class="text-sm text-slate-600">Accuracy Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-lg border border-slate-200">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-clock text-orange-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-slate-800"><span data-bind="remainingCards">6</span></div>
+                        <div class="text-sm text-slate-600">Remaining</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Weight Distribution Chart -->
+            <div class="bg-white rounded-xl p-6 shadow-lg border border-slate-200">
+                <h3 class="text-lg font-semibold text-slate-800 mb-4">
+                    <i class="fas fa-chart-bar text-primary mr-2"></i>
+                    Weight Distribution Analysis
+                </h3>
+                <canvas id="weightDistributionChart" width="400" height="300"></canvas>
+            </div>
+
+            <!-- Assessment Progress Chart -->
+            <div class="bg-white rounded-xl p-6 shadow-lg border border-slate-200">
+                <h3 class="text-lg font-semibold text-slate-800 mb-4">
+                    <i class="fas fa-line-chart text-secondary mr-2"></i>
+                    Average Weight Trend
+                </h3>
+                <canvas id="averageWeightChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Assessments Table -->
+        <div class="bg-white rounded-xl shadow-lg border border-slate-200">
+            <div class="p-6 border-b border-slate-200">
+                <h3 class="text-lg font-semibold text-slate-800">
+                    <i class="fas fa-history text-primary mr-2"></i>
+                    Recent Assessments
+                </h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Cattle ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Breed</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Original Weight</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Your Assessment</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Difference</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-slate-200">
+                        <!-- @MAP: recentAssessments.map(assessment => ( -->
+                        <tr data-mock="true">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900" data-bind="assessment.cattleId">CW-012</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500" data-bind="assessment.breed">Angus</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500"><span data-bind="assessment.originalWeight">1,340</span> lbs</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500"><span data-bind="assessment.userWeight">1,280</span> lbs</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800" data-bind="assessment.differenceFormatted">-60 lbs</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500" data-bind="assessment.date">Today</td>
+                        </tr>
+                        <tr data-mock="true">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">CW-011</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">Holstein</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">950 lbs</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">980 lbs</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">+30 lbs</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">Today</td>
+                        </tr>
+                        <tr data-mock="true">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">CW-010</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">Hereford</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">1,150 lbs</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">1,140 lbs</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">-10 lbs</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">Yesterday</td>
+                        </tr>
+                        <!-- @END_MAP )) -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: DashboardView -->
+
+    <script>
+        (function() {
+            // TODO: Implement business logic, API calls, and state management
+            
+            // Mock data for demonstration
+            const cattleData = [
+                {
+                    id: 'CW-001',
+                    breed: 'Holstein',
+                    sex: 'Female',
+                    age: 3.5,
+                    originalWeight: 1250,
+                    image: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a'
+                }
+                // Additional cattle data would be loaded here
+            ];
+
+            // Tab switching functionality
+            const gameTab = document.getElementById('gameTab');
+            const dashboardTab = document.getElementById('dashboardTab');
+            const gameView = document.getElementById('gameView');
+            const dashboardView = document.getElementById('dashboardView');
+
+            function switchToGame() {
+                gameTab.classList.add('text-primary', 'border-primary');
+                gameTab.classList.remove('text-slate-500', 'border-transparent');
+                dashboardTab.classList.remove('text-primary', 'border-primary');
+                dashboardTab.classList.add('text-slate-500', 'border-transparent');
+                gameView.classList.remove('hidden');
+                dashboardView.classList.add('hidden');
+            }
+
+            function switchToDashboard() {
+                dashboardTab.classList.add('text-primary', 'border-primary');
+                dashboardTab.classList.remove('text-slate-500', 'border-transparent');
+                gameTab.classList.remove('text-primary', 'border-primary');
+                gameTab.classList.add('text-slate-500', 'border-transparent');
+                dashboardView.classList.remove('hidden');
+                gameView.classList.add('hidden');
+                
+                // Initialize charts when dashboard is shown
+                initializeCharts();
+            }
+
+            gameTab.addEventListener('click', switchToGame);
+            dashboardTab.addEventListener('click', switchToDashboard);
+
+            // Chart initialization
+            function initializeCharts() {
+                // Weight Distribution Chart
+                const weightCtx = document.getElementById('weightDistributionChart');
+                if (weightCtx) {
+                    new Chart(weightCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['400-600', '600-800', '800-1000', '1000-1200', '1200-1400', '1400-1500'],
+                            datasets: [{
+                                label: 'Cattle Assessed',
+                                data: [2, 3, 4, 2, 1, 0],
+                                backgroundColor: '#2563EB',
+                                borderRadius: 6,
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        stepSize: 1
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Average Weight Trend Chart
+                const trendCtx = document.getElementById('averageWeightChart');
+                if (trendCtx) {
+                    new Chart(trendCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                            datasets: [{
+                                label: 'Average Weight (lbs)',
+                                data: [1020, 1035, 1042, 1045],
+                                borderColor: '#059669',
+                                backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    min: 1000,
+                                    max: 1100
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Weight adjustment functionality (mock)
+            let currentWeight = 1180;
+            
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('[data-event*="incrementWeight"]')) {
+                    currentWeight += 10;
+                    updateWeightDisplay();
+                } else if (e.target.closest('[data-event*="decrementWeight"]')) {
+                    currentWeight -= 10;
+                    updateWeightDisplay();
+                }
+            });
+
+            function updateWeightDisplay() {
+                const weightElements = document.querySelectorAll('[data-bind="userWeight"]');
+                weightElements.forEach(el => {
+                    el.textContent = currentWeight.toLocaleString();
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
